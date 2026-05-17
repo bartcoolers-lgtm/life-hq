@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#111827" />
+  <title>Life HQ</title>
+  <style>
+    :root{--bg:#0b1020;--card:#141b2d;--muted:#9ca3af;--text:#f8fafc;--line:#263249;--accent:#f59e0b;--good:#22c55e;--bad:#fb7185;--blue:#60a5fa;--purple:#a78bfa}*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,#0b1020,#111827);color:var(--text);padding:16px;padding-bottom:80px}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.title{font-size:32px;font-weight:850;letter-spacing:-.04em;margin:0}.sub{color:var(--muted);font-size:13px;margin-top:2px}.pill,.btn{border:1px solid var(--line);background:#111827;color:var(--text);border-radius:999px;padding:9px 12px;font-weight:700}.grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}.card{background:rgba(20,27,45,.92);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.22)}.card h2{margin:0 0 10px;font-size:18px}.weatherBig{font-size:42px;font-weight:900}.muted{color:var(--muted)}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{border:1px solid var(--line);padding:8px 10px;border-radius:999px;background:#0f172a;color:#cbd5e1}.chip.active{background:var(--accent);color:#111827;border-color:var(--accent)}.item{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.item:first-child{border-top:0}.datebox{min-width:58px;text-align:center;background:#0f172a;border:1px solid var(--line);border-radius:14px;padding:8px}.datebox b{display:block;font-size:20px}.tag{font-size:12px;padding:3px 8px;border-radius:999px;background:#1f2937;color:#cbd5e1;display:inline-block;margin-top:4px}.tag.custody{background:#4b3410;color:#fde68a}.tag.school{background:#052e2b;color:#99f6e4}.tag.event{background:#172554;color:#bfdbfe}.tag.key{background:#3b0764;color:#e9d5ff}.tag.bill{background:#3f1d23;color:#fecdd3}.tabs{position:fixed;bottom:0;left:0;right:0;background:#0b1020;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 8px max(8px,env(safe-area-inset-bottom));z-index:5}.tab{background:transparent;border:0;color:#94a3b8;font-weight:700;padding:9px 4px;border-radius:14px}.tab.active{background:#1f2937;color:#fff}.hide{display:none}.input,textarea{width:100%;background:#0f172a;color:#fff;border:1px solid var(--line);border-radius:14px;padding:11px;margin-top:8px}textarea{min-height:80px}.small{font-size:12px}.toggle{accent-color:var(--good);transform:scale(1.2)}.danger{color:var(--bad)}.link{color:#93c5fd}.monthReset{font-size:12px;color:#94a3b8}.install{background:#052e2b;border-color:#0f766e}.source{font-size:11px;color:#94a3b8;margin-top:8px}@media(min-width:800px){body{max-width:950px;margin:auto}.grid{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}.tabs{max-width:950px;margin:auto;border-radius:24px 24px 0 0}}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div><h1 class="title">Life HQ</h1><div class="sub" id="todayLine">Thousand Oaks command center</div></div>
+    <button class="pill install" id="installBtn" style="display:none">Install</button>
+  </header>
+
+  <main>
+    <section id="home" class="view">
+      <div class="grid">
+        <div class="card">
+          <div class="row"><h2>Weather</h2><button class="btn" onclick="loadWeather()">Refresh</button></div>
+          <div id="weather"><div class="muted">Loading Thousand Oaks weather…</div></div>
+          <div class="source">Uses wttr.in live weather for Thousand Oaks. If blocked, app shows manual fallback.</div>
+        </div>
+        <div class="card">
+          <h2>Lookahead</h2>
+          <div class="chips" id="lookaheadChips"></div>
+          <p class="muted small">Shows custody, travel, school, local events, key dates, and unpaid bills in the selected window.</p>
+        </div>
+        <div class="card wide">
+          <h2>Next up</h2>
+          <div id="agenda"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="calendar" class="view hide">
+      <div class="card"><h2>Google Calendar import</h2>
+        <p class="muted small">Best simple GitHub Pages option: paste a private Google Calendar iCal/ICS URL below. Use calendars with events like “Arjun with me”, “Bills”, “Stay at…”, “Hotel…”, or travel keywords. This keeps the app single-file and avoids a backend OAuth server.</p>
+        <input class="input" id="icsUrl" placeholder="Paste Google Calendar private iCal URL here" />
+        <div class="chips" style="margin-top:8px"><button class="btn" onclick="saveIcsUrl()">Save URL</button><button class="btn" onclick="loadIcs()">Import now</button><button class="btn" onclick="clearIcs()">Clear imported</button></div>
+        <div id="icsStatus" class="muted small" style="margin-top:8px"></div>
+      </div>
+      <div class="card" style="margin-top:12px"><h2>Imported custody & travel</h2><div id="importedEvents"></div></div>
+    </section>
+
+    <section id="school" class="view hide">
+      <div class="card"><h2>CVUSD / Lang Ranch school calendar</h2><p class="muted small">Embedded key dates from CVUSD calendars through the 2026-2027 school year. 2027-2028 is linked as a source but not fully embedded yet.</p><div id="schoolList"></div></div>
+    </section>
+
+    <section id="bills" class="view hide">
+      <div class="card"><div class="row"><h2>Bills tracker</h2><span class="monthReset" id="billMonth"></span></div><div id="billList"></div>
+        <input class="input" id="billName" placeholder="Bill name, e.g., Rent" />
+        <input class="input" id="billAmount" placeholder="Amount, e.g., 3100" inputmode="decimal" />
+        <input class="input" id="billDay" placeholder="Due day of month, e.g., 1" inputmode="numeric" />
+        <button class="btn" style="margin-top:8px" onclick="addBill()">Add bill</button>
+      </div>
+    </section>
+
+    <section id="settings" class="view hide">
+      <div class="card"><h2>Key dates</h2><div id="keyDateList"></div>
+        <input class="input" id="keyTitle" placeholder="Title, e.g., Lease ends" />
+        <input class="input" id="keyDate" type="date" />
+        <button class="btn" style="margin-top:8px" onclick="addKeyDate()">Add key date</button>
+      </div>
+      <div class="card" style="margin-top:12px"><h2>GitHub Pages setup</h2><p class="muted small">Create a GitHub repo → upload this file as <b>index.html</b> → Settings → Pages → Deploy from branch → main/root. Open it on Pixel and use Chrome menu → Add to Home screen.</p></div>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <button class="tab active" onclick="showView('home',this)">Home</button><button class="tab" onclick="showView('calendar',this)">Google</button><button class="tab" onclick="showView('school',this)">School</button><button class="tab" onclick="showView('bills',this)">Bills</button><button class="tab" onclick="showView('settings',this)">Dates</button>
+  </nav>
+
+<script>
+const LS='lifeHQ_v1_';
+const state={lookahead:+localStorage.getItem(LS+'lookahead')||14, imported:JSON.parse(localStorage.getItem(LS+'imported')||'[]'), bills:JSON.parse(localStorage.getItem(LS+'bills')||'[]'), keyDates:JSON.parse(localStorage.getItem(LS+'keyDates')||'[]')};
+const seededBills=[{name:'Rent',amount:'',day:1},{name:'Utilities / Internet',amount:'',day:15},{name:'Credit cards',amount:'',day:27}];
+if(!localStorage.getItem(LS+'bills')){state.bills=seededBills;localStorage.setItem(LS+'bills',JSON.stringify(state.bills));}
+const schoolEvents=[
+ ['2025-08-20','First Day of Classes','school'],['2025-09-01','Labor Day - No School','school'],['2025-09-23','Local Holiday - No School','school'],['2025-10-02','Local Holiday - No School','school'],['2025-10-13','Elementary Minimum Days begin','school'],['2025-11-03','Professional Learning Day - No School','school'],['2025-11-11','Veterans Day - No School','school'],['2025-11-24','Fall Break begins','school'],['2025-12-22','Winter Break begins','school'],['2026-01-01','Winter Break - No School','school'],['2026-01-02','Winter Break - No School','school'],['2026-01-05','SPD - Secondary only No School','school'],['2026-01-19','MLK Day - No School','school'],['2026-02-13','President’s Day - No School','school'],['2026-02-16','President’s Day - No School','school'],['2026-03-16','Professional Learning Day - No School','school'],['2026-04-03','Local Holiday - No School','school'],['2026-04-06','Spring Break begins','school'],['2026-05-22','Non Instructional Day - No School','school'],['2026-05-25','Memorial Day - No School','school'],['2026-06-11','Last Day - Elementary Minimum Day','school'],['2026-06-12','Last Day - Secondary / EPD Elementary','school'],
+ ['2026-08-19','First Day of Classes','school'],['2026-09-07','Labor Day - No School','school'],['2026-09-21','Local Holiday - No School','school'],['2026-10-02','Non Instructional Day - No School','school'],['2026-10-12','Elementary Minimum Days begin','school'],['2026-11-02','Professional Learning Day - No School','school'],['2026-11-11','Veterans Day - No School','school'],['2026-11-23','Fall Break begins','school'],['2026-12-21','Winter Break begins','school'],['2027-01-01','Winter Break - No School','school'],['2027-01-04','SPD - Secondary only No School','school'],['2027-01-18','MLK Day - No School','school'],['2027-02-12','President’s Day - No School','school'],['2027-02-15','President’s Day - No School','school'],['2027-03-15','Professional Learning Day - No School','school'],['2027-03-26','Local Holiday - No School','school'],['2027-03-29','Spring Break begins','school'],['2027-05-28','Non Instructional Day - No School','school'],['2027-05-31','Memorial Day - No School','school'],['2027-06-10','Last Day - Elementary Minimum Day','school'],['2027-06-11','Last Day - Secondary / EPD Elementary','school']
+].map(([date,title,type])=>({date,title,type}));
+const localEvents=[{date:'2026-05-16',end:'2026-05-17',title:'California Strawberry Festival - Ventura County Fairgrounds',type:'event'},{date:'2026-06-18',end:'2026-06-28',title:'Conejo Valley Days - Conejo Creek Park South',type:'event'}];
+function fmt(d){return new Date(d+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'});} function iso(d){return d.toISOString().slice(0,10)}
+function showView(id,btn){document.querySelectorAll('.view').forEach(v=>v.classList.add('hide'));document.getElementById(id).classList.remove('hide');document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');renderAll();}
+function renderLookahead(){const box=document.getElementById('lookaheadChips');box.innerHTML='';[[7,'1 week'],[14,'2 weeks'],[30,'1 month']].forEach(([days,label])=>{const b=document.createElement('button');b.className='chip '+(state.lookahead===days?'active':'');b.textContent=label;b.onclick=()=>{state.lookahead=days;localStorage.setItem(LS+'lookahead',days);renderAll()};box.appendChild(b);});}
+function allEvents(){const now=new Date(), y=now.getFullYear(), m=now.getMonth(); const bills=state.bills.filter(b=>!isBillPaid(b)).map(b=>({date:iso(new Date(y,m,Math.min(+b.day||1,28))),title:'Bill due: '+b.name+(b.amount?' ($'+b.amount+')':''),type:'bill'}));return [...state.imported,...schoolEvents,...localEvents,...state.keyDates.map(k=>({...k,type:'key'})),...bills];}
+function renderAgenda(){const start=iso(new Date()), end=iso(new Date(Date.now()+state.lookahead*864e5)); const events=allEvents().filter(e=>(e.end||e.date)>=start && e.date<=end).sort((a,b)=>a.date.localeCompare(b.date));document.getElementById('agenda').innerHTML=events.length?events.map(card).join(''):'<p class="muted">Nothing due in this window.</p>';}
+function card(e){const d=new Date(e.date+'T12:00:00');return `<div class="item"><div class="datebox"><span>${d.toLocaleDateString(undefined,{month:'short'})}</span><b>${d.getDate()}</b></div><div><b>${e.title}</b><br><span class="muted small">${fmt(e.date)}${e.end?'–'+fmt(e.end):''}</span><br><span class="tag ${e.type}">${e.type}</span></div></div>`}
+async function loadWeather(){const w=document.getElementById('weather');w.innerHTML='<div class="muted">Loading…</div>';try{const r=await fetch('https://wttr.in/Thousand%20Oaks?format=j1');const j=await r.json();const c=j.current_condition[0];const today=j.weather[0];w.innerHTML=`<div class="weatherBig">${c.temp_F}°F</div><b>${c.weatherDesc[0].value}</b><div class="muted">Feels like ${c.FeelsLikeF}°F · Humidity ${c.humidity}% · Wind ${c.windspeedMiles} mph</div><div class="small muted">Today avg ${today.avgtempF}°F · Sunrise ${today.astronomy[0].sunrise} · Sunset ${today.astronomy[0].sunset}</div>`}catch(e){w.innerHTML='<b>Weather unavailable</b><p class="muted small">Check phone weather for Thousand Oaks, CA. Live fetch may be blocked by browser/network.</p>'}}
+function saveIcsUrl(){localStorage.setItem(LS+'icsUrl',document.getElementById('icsUrl').value.trim());document.getElementById('icsStatus').textContent='Saved.'}
+async function loadIcs(){const url=document.getElementById('icsUrl').value.trim()||localStorage.getItem(LS+'icsUrl'); if(!url)return document.getElementById('icsStatus').textContent='Paste an iCal URL first.'; document.getElementById('icsStatus').textContent='Importing…'; try{const txt=await (await fetch(url)).text(); state.imported=parseICS(txt).filter(e=>/arjun|custody|travel|hotel|flight|stay|trip|vacation/i.test(e.title)); localStorage.setItem(LS+'imported',JSON.stringify(state.imported));document.getElementById('icsStatus').textContent=`Imported ${state.imported.length} matching events.`;renderAll();}catch(e){document.getElementById('icsStatus').innerHTML='Import failed. Google private iCal links may block browser CORS. Workaround: publish a separate calendar, use a CORS proxy you control, or manually export .ics and paste into code.'}}
+function parseICS(txt){const out=[];txt.split('BEGIN:VEVENT').slice(1).forEach(v=>{const summary=(v.match(/SUMMARY:(.*)/)||[])[1]; const dt=(v.match(/DTSTART(?:;[^:]*)?:(\d{8})/)||[])[1]; const end=(v.match(/DTEND(?:;[^:]*)?:(\d{8})/)||[])[1]; if(summary&&dt)out.push({title:summary.replace(/\\,/g,','),date:dt.slice(0,4)+'-'+dt.slice(4,6)+'-'+dt.slice(6,8),end:end?end.slice(0,4)+'-'+end.slice(4,6)+'-'+end.slice(6,8):undefined,type:/arjun|custody/i.test(summary)?'custody':'event'});});return out}
+function clearIcs(){state.imported=[];localStorage.setItem(LS+'imported','[]');renderAll()}
+function renderImported(){document.getElementById('icsUrl').value=localStorage.getItem(LS+'icsUrl')||'';document.getElementById('importedEvents').innerHTML=state.imported.length?state.imported.sort((a,b)=>a.date.localeCompare(b.date)).map(card).join(''):'<p class="muted">No imported custody/travel events yet.</p>'}
+function paidKey(b){const d=new Date();return `${LS}paid_${d.getFullYear()}_${d.getMonth()+1}_${b.name}`}
+function isBillPaid(b){return localStorage.getItem(paidKey(b))==='1'}
+function renderBills(){document.getElementById('billMonth').textContent=new Date().toLocaleDateString(undefined,{month:'long',year:'numeric'})+' auto-reset';document.getElementById('billList').innerHTML=state.bills.map((b,i)=>`<div class="item"><input class="toggle" type="checkbox" ${isBillPaid(b)?'checked':''} onchange="localStorage.setItem(paidKey(state.bills[${i}]),this.checked?'1':'0');renderAll()"><div><b>${b.name}</b><div class="muted small">Due day ${b.day}${b.amount?' · $'+b.amount:''}</div></div><button class="btn" onclick="delBill(${i})">Delete</button></div>`).join('')}
+function addBill(){const name=billName.value.trim(), amount=billAmount.value.trim(), day=billDay.value.trim(); if(!name||!day)return; state.bills.push({name,amount,day}); localStorage.setItem(LS+'bills',JSON.stringify(state.bills)); billName.value=billAmount.value=billDay.value='';renderAll()}
+function delBill(i){state.bills.splice(i,1);localStorage.setItem(LS+'bills',JSON.stringify(state.bills));renderAll()}
+function renderSchool(){document.getElementById('schoolList').innerHTML=schoolEvents.sort((a,b)=>a.date.localeCompare(b.date)).map(card).join('')}
+function renderKeys(){document.getElementById('keyDateList').innerHTML=state.keyDates.length?state.keyDates.sort((a,b)=>a.date.localeCompare(b.date)).map((k,i)=>`<div class="item"><div class="datebox"><span>${fmt(k.date).split(' ')[0]}</span><b>${fmt(k.date).split(' ')[1]}</b></div><div><b>${k.title}</b><div class="muted small">${k.date}</div></div><button class="btn" onclick="delKey(${i})">Delete</button></div>`).join(''):'<p class="muted">Add lease end, car registration, insurance renewal, passport, etc.</p>'}
+function addKeyDate(){const title=keyTitle.value.trim(), date=keyDate.value;if(!title||!date)return;state.keyDates.push({title,date,type:'key'});localStorage.setItem(LS+'keyDates',JSON.stringify(state.keyDates));keyTitle.value='';keyDate.value='';renderAll()}
+function delKey(i){state.keyDates.splice(i,1);localStorage.setItem(LS+'keyDates',JSON.stringify(state.keyDates));renderAll()}
+function renderAll(){todayLine.textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})+' · Thousand Oaks, CA';renderLookahead();renderAgenda();renderImported();renderBills();renderSchool();renderKeys()}
+let deferredPrompt; window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;installBtn.style.display='block'}); installBtn.onclick=()=>deferredPrompt&&deferredPrompt.prompt();
+loadWeather();renderAll();
+</script>
+</body>
+</html>
